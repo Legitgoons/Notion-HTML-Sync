@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notion HTML Sync</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Notion HTML Sync</h1>
+            <p class="subtitle">웹페이지를 Notion에 저장하세요</p>
+        </div>
+
+        <div class="content">
+            <!-- Notion API Key -->
+            <div class="form-group">
+                <label for="apiKey">
+                    <span class="label-text">Notion API Key</span>
+                    <span class="label-hint">Integration Token</span>
+                </label>
+                <input type="password" id="apiKey" placeholder="secret_xxxxxxxxxxxxx" autocomplete="off">
+            </div>
+
+            <!-- Database ID -->
+            <div class="form-group">
+                <label for="databaseId">
+                    <span class="label-text">Database ID</span>
+                    <span class="label-hint">저장할 데이터베이스</span>
+                </label>
+                <input type="text" id="databaseId" placeholder="123456789abcdef">
+            </div>
+
+            <!-- CSS Selector -->
+            <div class="form-group">
+                <label for="cssSelector">
+                    <span class="label-text">CSS Selector</span>
+                    <span class="label-hint">추출할 영역</span>
+                </label>
+                <div class="input-group">
+                    <input type="text" id="cssSelector" placeholder=".blog-content">
+                    <button id="pickElementBtn" class="btn-picker" title="요소 선택">
+                        🎯 요소 선택
+                    </button>
+                </div>
+                <div class="help-text">
+                    💡 예: <code>.class-name</code>, <code>#id-name</code>, <code>div.content</code>
+                </div>
+            </div>
+
+
+            <!-- Property Mapping Section -->
+            <div class="section-divider"></div>
+
+            <div class="section-header">
+                <h3>🎯 프로퍼티 매핑</h3>
+                <p class="section-desc">Notion Database의 프로퍼티를 설정하세요</p>
+            </div>
+
+            <!-- Title Property (Required) -->
+            <div class="form-group">
+                <label for="titleProperty">
+                    <span class="label-text">Title 프로퍼티 이름</span>
+                    <span class="label-hint">필수 - Database의 Title 컬럼 이름</span>
+                </label>
+                <input type="text" id="titleProperty" placeholder="Name" required>
+            </div>
+
+            <!-- Additional Properties -->
+            <div class="form-group">
+                <label class="label-text">추가 프로퍼티 (선택사항)</label>
+                <div id="propertiesContainer">
+                    <!-- 동적으로 추가됨 -->
+                </div>
+                <button type="button" id="addPropertyBtn" class="btn-secondary">
+                    ➕ 프로퍼티 추가
+                </button>
+            </div>
+
+            <!-- Auto Sync Toggle -->
+            <div class="form-group">
+                <label class="toggle-label">
+                    <input type="checkbox" id="autoSync">
+                    <span class="toggle-text">
+                        <strong>자동 동기화</strong>
+                        <small>페이지 변경 감지 시 자동 저장</small>
+                    </span>
+                </label>
+            </div>
+
+            <!-- Save Button -->
+            <button id="saveBtn" class="btn-primary">
+                <span class="btn-icon">💾</span>
+                <span class="btn-text">지금 저장</span>
+            </button>
+
+            <!-- Status -->
+            <div id="status" class="status hidden">
+                <div class="status-icon">✅</div>
+                <div class="status-message">저장 성공!</div>
+            </div>
+
+            <!-- Last Sync Info -->
+            <div id="lastSync" class="last-sync hidden">
+                <span class="last-sync-label">마지막 저장:</span>
+                <span class="last-sync-time">--</span>
+            </div>
+        </div> <!-- End of .content -->
+
+        <div class="footer">
+            <a href="https://github.com/Legitgoons/Notion-HTML-Sync" id="githubLink" class="footer-link"
+                target="_blank">github</a>
+        </div>
+    </div> <!-- End of .container -->
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
