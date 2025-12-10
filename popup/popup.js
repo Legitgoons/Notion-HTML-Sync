@@ -369,3 +369,71 @@ async function saveAllProperties() {
 
 // Title 프로퍼티 변경 시 저장
 titlePropertyInput.addEventListener('change', saveAllProperties);
+
+// [COMMIT 2] ===== Settings Modal =====
+const viewSettingsBtn = document.getElementById('viewSettingsBtn');
+
+viewSettingsBtn.addEventListener('click', async () => {
+    const { siteConfigs } = await chrome.storage.sync.get(['siteConfigs']);
+    showSettingsModal(siteConfigs || {});
+});
+
+function showSettingsModal(siteConfigs) {
+    // 모달 생성
+    const modal = document.createElement('div');
+    modal.className = 'settings-modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ 저장된 사이트 설정</h3>
+                <button class="btn-close">✕</button>
+            </div>
+            <div class="modal-body">
+                ${Object.keys(siteConfigs).length === 0
+            ? '<p class="empty-msg">저장된 설정이 없습니다.</p>'
+            : renderSiteList(siteConfigs)}
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // 닫기 이벤트
+    modal.querySelector('.btn-close').addEventListener('click', () => modal.remove());
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+    });
+
+    // 삭제 이벤트 위임
+    modal.querySelector('.modal-body').addEventListener('click', async (e) => {
+        if (e.target.closest('.btn-delete-site')) {
+            const hostname = e.target.closest('.btn-delete-site').dataset.host;
+            if (confirm(`${hostname} 설정을 삭제하시겠습니까?`)) {
+                await deleteSiteConfig(hostname);
+                modal.remove(); // 닫고 다시 열거나 갱신 (여기선 닫음)
+                showStatus('success', '설정이 삭제되었습니다.');
+            }
+        }
+    });
+}
+
+function renderSiteList(siteConfigs) {
+    return Object.entries(siteConfigs).map(([host, config]) => `
+        <div class="site-item">
+            <div class="site-info">
+                <div class="site-host">${host}</div>
+                <div class="site-selector">Selector: <code>${config.cssSelector || 'N/A'}</code></div>
+                <div class="site-db">DB: ${config.databaseId ? config.databaseId.slice(0, 8) + '...' : 'N/A'}</div>
+            </div>
+            <button class="btn-delete-site" data-host="${host}" title="삭제">🗑️</button>
+        </div>
+    `).join('');
+}
+
+async function deleteSiteConfig(hostname) {
+    const { siteConfigs } = await chrome.storage.sync.get(['siteConfigs']);
+    if (siteConfigs && siteConfigs[hostname]) {
+        delete siteConfigs[hostname];
+        await chrome.storage.sync.set({ siteConfigs });
+    }
+}

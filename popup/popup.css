@@ -280,6 +280,26 @@ input[type="password"]:focus {
     border-top: 1px solid #e0e0e0;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+}
+
+.footer-btn {
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.footer-btn:hover {
+    background-color: #f0f0f0;
+    color: #333;
 }
 
 .footer-link {
@@ -465,4 +485,109 @@ input[type="password"]:focus {
     text-align: center;
     color: #999;
     font-size: 12px;
+}
+
+.settings-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-height: 80%;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #666;
+    padding: 4px;
+}
+
+.modal-body {
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.site-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.site-item:last-child {
+    border-bottom: none;
+}
+
+.site-info {
+    flex: 1;
+}
+
+.site-host {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.site-selector,
+.site-db {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 2px;
+}
+
+.btn-delete-site {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 8px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.btn-delete-site:hover {
+    opacity: 1;
+}
+
+.empty-msg {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+    font-size: 13px;
 }
