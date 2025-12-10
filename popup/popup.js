@@ -67,10 +67,36 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 });
 
+// Helper: 현재 탭의 Hostname 가져오기
+async function getCurrentHostname() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || !tab.url) return null;
+    try {
+        return new URL(tab.url).hostname;
+    } catch (e) {
+        return null;
+    }
+}
+
 // chrome.storage 변경 감지 (Element Picker가 selector 업데이트 시)
-chrome.storage.onChanged.addListener((changes, namespace) => {
-    if (namespace === 'sync' && changes.notionConfig) {
-        const newConfig = changes.notionConfig.newValue;
+chrome.storage.onChanged.addListener(async (changes, namespace) => {
+    if (namespace === 'sync') {
+        const hostname = await getCurrentHostname();
+        let newConfig = null;
+
+        // 1. siteConfigs 변경 확인
+        if (changes.siteConfigs && hostname) {
+            const newSiteConfigs = changes.siteConfigs.newValue;
+            if (newSiteConfigs && newSiteConfigs[hostname]) {
+                newConfig = newSiteConfigs[hostname];
+            }
+        }
+
+        // 2. Fallback: notionConfig 변경 확인 (호환성)
+        if (!newConfig && changes.notionConfig) {
+            newConfig = changes.notionConfig.newValue;
+        }
+
         if (newConfig && newConfig.cssSelector) {
             // 입력 필드 업데이트
             cssSelectorInput.value = newConfig.cssSelector;
@@ -87,17 +113,39 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 
 // 설정 저장
 async function loadConfig() {
+    const hostname = await getCurrentHostname();
     return new Promise((resolve) => {
-        chrome.storage.sync.get(['notionConfig'], (result) => {
-            resolve(result.notionConfig);
+        chrome.storage.sync.get(['siteConfigs', 'notionConfig'], (result) => {
+            // 1. 해당 도메인 설정이 있으면 우선 사용
+            if (hostname && result.siteConfigs && result.siteConfigs[hostname]) {
+                resolve(result.siteConfigs[hostname]);
+                return;
+            }
+            // 2. 없으면 전역(최근) 설정 반환 (기본값 채우기 용도)
+            resolve(result.notionConfig || {});
         });
     });
 }
 
+// 설정 저장
 async function saveConfig(config) {
+    const hostname = await getCurrentHostname();
+    if (!hostname) return;
+
     return new Promise((resolve) => {
-        chrome.storage.sync.set({ notionConfig: config }, () => {
-            resolve();
+        chrome.storage.sync.get(['siteConfigs'], (result) => {
+            const siteConfigs = result.siteConfigs || {};
+
+            // 도메인별 설정 저장
+            siteConfigs[hostname] = config;
+
+            // 전역 설정도 업데이트 (최근 사용값으로 유지)
+            chrome.storage.sync.set({
+                siteConfigs: siteConfigs,
+                notionConfig: config
+            }, () => {
+                resolve();
+            });
         });
     });
 }

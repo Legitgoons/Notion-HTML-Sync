@@ -93,12 +93,20 @@ function handleClick(event) {
     console.log('Generated selector:', selector);
 
     // chrome.storage에 저장 (popup이 실시간으로 감지)
-    chrome.storage.sync.get(['notionConfig'], (result) => {
-        const config = result.notionConfig || {};
-        config.cssSelector = selector;
+    const hostname = window.location.hostname;
+    chrome.storage.sync.get(['siteConfigs', 'notionConfig'], (result) => {
+        const siteConfigs = result.siteConfigs || {};
+        // 현재 도메인 설정이 있으면 사용, 없으면 전역 설정 복사
+        const currentConfig = siteConfigs[hostname] || result.notionConfig || {};
 
-        chrome.storage.sync.set({ notionConfig: config }, () => {
-            console.log('Selector saved to storage:', selector);
+        currentConfig.cssSelector = selector;
+        siteConfigs[hostname] = currentConfig;
+
+        chrome.storage.sync.set({
+            siteConfigs: siteConfigs,
+            notionConfig: currentConfig
+        }, () => {
+            console.log('Selector saved to storage for ' + hostname, selector);
         });
     });
 
