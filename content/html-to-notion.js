@@ -57,24 +57,36 @@ function convertNodeToBlock(node) {
         case 'p':
             return createParagraphBlock(node.textContent);
         case 'br':
-            return createParagraphBlock('');
+            if (isConsecutiveBr(node)) {
+                return createParagraphBlock('');
+            }
+            return null;
         case 'img':
-            // 1. 우선 src 속성 확인
+            // 1. src 속성 확인
             let imgSrc = node.src;
 
             // 2. Base64(Data URI)인 경우, 다른 속성에서 실제 URL 찾기 (Lazy Loading 대응)
             if (imgSrc.startsWith('data:')) {
-                const candidates = ['data-src', 'data-original', 'data-lazy-src', 'data-url'];
+                const candidates = [
+                    'data-src', 'data-original', 'data-lazy-src', 'data-url',
+                    'data-img-src', 'original-src', 'data-image', 'data-srcset',
+                    'data-bg', 'data-full-url'
+                ];
 
                 for (const attr of candidates) {
                     const val = node.getAttribute(attr);
                     if (val && !val.startsWith('data:')) {
-                        imgSrc = val;
+                        // srcset인 경우 첫 번째 URL만 추출
+                        if (attr.includes('srcset')) {
+                            imgSrc = val.split(',')[0].trim().split(' ')[0];
+                        } else {
+                            imgSrc = val;
+                        }
                         break;
                     }
                 }
 
-                // 3. 여전히 Base64라면 srcset 확인
+                // 3. 여전히 Base64라면 srcset 표준 속성 확인
                 if (imgSrc.startsWith('data:')) {
                     const srcset = node.getAttribute('srcset');
                     if (srcset) {
@@ -87,7 +99,7 @@ function convertNodeToBlock(node) {
             }
             if (imgSrc.startsWith('data:')) {
                 const altText = node.alt ? ` - ${node.alt}` : '';
-                return createParagraphBlock(`🖼️ [이미지 표시 불가: Base64 형식${altText}]`);
+                return createParagraphBlock(`⚠️ [이미지 저장 불가: Notion API는 Base64 이미지를 지원하지 않습니다. 원본 URL을 찾을 수 없습니다.${altText}]`);
             }
             return createImageBlock(imgSrc, node.alt);
 
@@ -121,8 +133,7 @@ function convertNodeToBlock(node) {
             const text = node.textContent.trim();
             return text ? createParagraphBlock(text) : null;
 
-        case 'br':
-            return createParagraphBlock('');
+        // case 'br': 제거 (위에서 처리됨)
 
         case 'ul':
             // 내부에 이미지가 있으면 리스트 구조를 깨고 블록으로 변환
@@ -309,4 +320,34 @@ function convertHTMLStringToBlocks(htmlString) {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = htmlString;
     return htmlToNotionBlocks(tempDiv);
+}
+
+/**
+ * 이전 형제 노드가 BR인지 확인 (공백 텍스트 노드 무시)
+ */
+function isConsecutiveBr(node) {
+    let prev = node.previousSibling;
+
+    while (prev) {
+        // 텍스트 노드인 경우
+        if (prev.nodeType === Node.TEXT_NODE) {
+            // 공백만 있는 텍스트는 건너뜀 (줄바꿈/들여쓰기 등)
+            if (!prev.textContent.trim()) {
+                prev = prev.previousSibling;
+                continue;
+            }
+            // 내용이 있는 텍스트면 연속된 BR이 아님
+            return false;
+        }
+
+        // 요소 노드인 경우
+        if (prev.nodeType === Node.ELEMENT_NODE) {
+            // BR 태그인지 확인
+            return prev.tagName.toLowerCase() === 'br';
+        }
+
+        prev = prev.previousSibling;
+    }
+
+    return false;
 }
